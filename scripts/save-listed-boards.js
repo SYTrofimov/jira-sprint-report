@@ -1,7 +1,7 @@
 'use strict';
 import fs from 'fs';
 
-import { jiraGet, jiraGetItems, DATA_SUFFIX } from './utils.js';
+import { jiraGet, jiraGetItems, jiraGetItemsByToken, DATA_SUFFIX } from './utils.js';
 
 const MAX_SPRINTS = 10;
 const MAX_SPRINTS_TO_LOAD = 20;
@@ -56,11 +56,11 @@ async function saveBoard(board) {
   fs.writeFileSync(boardPath + '/velocity.json', JSON.stringify(velocity, null, 2));
   console.log('Saved GreenHopper velocity report');
 
-  let url = `rest/agile/1.0/board/${board.id}/issue` + `?fields=${FIELDS}` + `&expand=changelog`;
+  let url = `rest/software/1.0/board/${board.id}/issue` + `?fields=${FIELDS}` + `&expand=changelog`;
   if (sprints.length > 0 && sprints[0].startDate !== undefined) {
     url += `&jql=updated>="${sprints[0].startDate.substring(0, 10)}"`;
   }
-  const updatedIssues = await jiraGetItems(url, 'issues');
+  const updatedIssues = await jiraGetItemsByToken(url, 'issues');
   cleanIssues(updatedIssues);
   fs.writeFileSync(boardPath + '/updated-issues.json', JSON.stringify(updatedIssues, null, 2));
   console.log(`Saved ${updatedIssues.length} updated issues`);
@@ -75,8 +75,8 @@ async function saveSprint(board, sprint) {
 
   const sprintPathPrefix = `data${DATA_SUFFIX}/board-${board.id}/${sprint.id}-`;
 
-  const issues = await jiraGetItems(
-    `rest/agile/1.0/board/${board.id}/sprint/${sprint.id}/issue` +
+  const issues = await jiraGetItemsByToken(
+    `rest/software/1.0/board/${board.id}/sprint/${sprint.id}/issue` +
       `?fields=${FIELDS}` +
       `&expand=changelog`,
     'issues',

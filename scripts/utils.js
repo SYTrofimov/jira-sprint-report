@@ -59,4 +59,31 @@ async function jiraGetItems(route, node = 'values', initialStartAt = 0) {
   return items;
 }
 
-export { jiraGet, jiraGetItems, DATA_SUFFIX };
+/**
+ * Read all items from a token-paginated Jira API route, making multiple calls if necessary
+ * @param {string} route Jira API route
+ * @param {string} node Node containing the items array
+ * @returns {Promise<any>} Values array
+ * @throws {Error} bubbling up from jiraGet()
+ */
+async function jiraGetItemsByToken(route, node = 'issues') {
+  const separator = route.includes('?') ? '&' : '?';
+
+  let nextPageToken;
+  let items = [];
+  do {
+    const response = await jiraGet(
+      nextPageToken
+        ? route + separator + `nextPageToken=${encodeURIComponent(nextPageToken)}`
+        : route,
+    );
+    items = items.concat(response[node]);
+
+    // The last page has no token.
+    nextPageToken = response.nextPageToken;
+  } while (nextPageToken);
+
+  return items;
+}
+
+export { jiraGet, jiraGetItems, jiraGetItemsByToken, DATA_SUFFIX };

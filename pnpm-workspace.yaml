@@ -4,6 +4,11 @@ allowBuilds:
 minimumReleaseAge: 10080
 # Allow urgent security patches before the 7-day cooldown (e.g. axios GHSA-3p68-rc4w-qgx5).
 minimumReleaseAgeExclude:
+  # GHSA-w4g8-mp59-hhc3: no patched 14.x line, and 15.0.14 is inside the cooldown.
+  - glob@15.0.14
+  # GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g: patched releases are inside the cooldown.
+  - minimatch@11.0.26
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
   # GHSA-q2hr-2g5m-vwhr / GHSA-qhr7-859c-m2p7 / GHSA-6j4f-fj2g-mc7p.
   - brace-expansion@1.1.21 || 2.1.7 || 5.0.12
   - axios
@@ -31,7 +36,7 @@ overrides:
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.2
   # GHSA-c6wh-w8c3-cv3g (glob); GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (minimatch).
   # No patched release exists on the 9.x/10.x lines, so affected consumers move to the patched major.
-  'glob@>=10.0.0 <14.0.6': ^14.0.6
-  'minimatch@>=7.0.0 <11.0.8': ^11.0.8
+  'glob@>=10.0.0 <15.0.14': ^15.0.14
+  'minimatch@>=7.0.0 <11.0.26': ^11.0.26
   # GHSA-rfgr-cjwv-66j6.
   'semver@>=7.0.0 <7.8.6': ^7.8.6
